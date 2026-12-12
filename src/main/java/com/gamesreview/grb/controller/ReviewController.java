@@ -1,0 +1,58 @@
+package com.gamesreview.grb.controller;
+
+import com.gamesreview.grb.dto.ReviewRequest;
+import com.gamesreview.grb.dto.ReviewResponse;
+import com.gamesreview.grb.service.ReviewService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/reviews")
+@RequiredArgsConstructor
+public class ReviewController {
+
+    private final ReviewService reviewService;
+
+    @GetMapping
+    public ResponseEntity<List<ReviewResponse>> getAllPublishedReviews() {
+        return ResponseEntity.ok(reviewService.getAllPublishedReviews());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ReviewResponse> getPublishedReviewById(@PathVariable Long id) {
+        return ResponseEntity.ok(reviewService.getPublishedReviewById(id));
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<ReviewResponse>> getPublishedReviewsByGameId(@PathVariable Long gameId) {
+        return ResponseEntity.ok(reviewService.getPublishedReviewsByGameId(gameId));
+    }
+
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<ReviewResponse>> getAllReviewsForAdmin() {
+        return ResponseEntity.ok(reviewService.getAllReviewsForAdmin());
+    }
+
+    @PostMapping
+    public ResponseEntity<ReviewResponse> createReview(@Valid @RequestBody ReviewRequest request) {
+        ReviewResponse created = reviewService.createReview(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ReviewResponse> updateReview(@PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
+        ReviewResponse updated = reviewService.updateReview(id, request);
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
+        reviewService.deleteReview(id);
+        return ResponseEntity.noContent().build();
+    }
+}

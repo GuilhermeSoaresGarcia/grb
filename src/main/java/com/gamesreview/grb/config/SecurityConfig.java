@@ -16,7 +16,14 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+
 import java.util.List;
+import org.springframework.context.annotation.Profile;
+import java.time.Instant;
+import java.util.Map;
+
 
 @Configuration
 @EnableWebSecurity
@@ -57,6 +64,7 @@ public class SecurityConfig {
                 }
                 auth
                     .requestMatchers("/actuator/health").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/reviews/admin/all").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.PUT, "/api/**").hasRole("ADMIN")
@@ -105,4 +113,26 @@ public class SecurityConfig {
         });
         return jwtAuthenticationConverter;
     }
+    @Bean
+    @Profile("dev")
+    public JwtDecoder devJwtDecoder() {
+        return tokenValue -> {
+            if ("dev-admin".equals(tokenValue)) {
+                Instant now = Instant.now();
+                return new Jwt(
+                        tokenValue,
+                        now,
+                        now.plusSeconds(3600),
+                        Map.of("alg", "none"),
+                        Map.of(
+                                "sub", "dev-admin-uuid",
+                                "email", adminEmail,
+                                "roles", List.of("ADMIN")
+                        )
+                );
+            }
+            throw new IllegalArgumentException("Invalid dev token. Use 'dev-admin'");
+        };
+    }
 }
+
