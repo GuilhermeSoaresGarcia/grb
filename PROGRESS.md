@@ -3,8 +3,22 @@
 ## Completed
 - [x] Spring Boot 4.2.0 + Java 25 setup & `.properties` profiles (`dev` H2, `prod` Supabase)
 - [x] `SecurityConfig` with OAuth2 Resource Server JWT + CORS
-- [x] `Game` & `Review` JPA entities + repositories
-- [x] DTOs, Services, REST Controllers, GlobalExceptionHandler, and `@Profile("dev")` mock `JwtDecoder`
+- [x] JPA Entities & Repositories:
+  - `Publisher` (publishers table, name/slug, unique & not null) with `PublisherRepository` & `PublisherService`
+  - `Genre` (genres table, name/slug, unique & not null) with `GenreRepository` & `GenreService`
+  - `Game` updated with `@ManyToOne Publisher` and `@ManyToMany Set<Genre>` (game_genres join table)
+  - `Review` updated (removed `pros` and `cons`)
+  - `ReviewImage` (review_images table, base64 text storage, max ~1MB decoded) with `ReviewImageRepository` & `ReviewImageService`
+- [x] DTOs (`PublisherRequest/Response`, `GenreRequest/Response`, updated `GameRequest/Response`, updated `ReviewRequest/Response`, `ImageUploadRequest/Response`)
+- [x] REST Controllers:
+  - `/api/publishers` (public GET, admin-only POST/PUT/DELETE)
+  - `/api/genres` (public GET, admin-only POST/PUT/DELETE)
+  - `/api/games` (public GET, admin-only POST/PUT/DELETE with nested publisher & genres)
+  - `/api/reviews` (public GET, admin-only POST/PUT/DELETE)
+  - `/api/images` (public GET /{id}, admin-only POST upload & DELETE /{id})
+- [x] Standardized Lookup Routes (`GET /{id}` and `GET /slug/{slug}` for Game, Publisher, and Genre controllers)
+- [x] Swagger / OpenAPI integration (`springdoc-openapi-starter-webmvc-ui` 3.0.0, `OpenApiConfig`, dev profile security config for swagger & api-docs, disabled in `application-prod.properties`)
+- [x] GlobalExceptionHandler, and `@Profile("dev")` mock `JwtDecoder`
 
 ## Next Steps
 - [ ] Verify all CRUD & auth endpoints in Bruno (`dev` profile)
@@ -12,3 +26,5 @@
 - [ ] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI)
 - [ ] Test `prod` profile locally against Supabase
 - [ ] Deploy backend to Koyeb or Render
+
+

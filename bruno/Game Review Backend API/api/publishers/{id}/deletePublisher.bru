@@ -1,0 +1,50 @@
+meta {
+  name: deletePublisher
+  type: http
+  seq: 3
+  tags: [
+    publisher-controller
+  ]
+}
+
+delete {
+  url: {{baseUrl}}/api/publishers/:id
+  body: none
+  auth: inherit
+}
+
+params:path {
+  id: 
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/publishers/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

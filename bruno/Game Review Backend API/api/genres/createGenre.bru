@@ -1,0 +1,63 @@
+meta {
+  name: createGenre
+  type: http
+  seq: 2
+  tags: [
+    genre-controller
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/genres
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/genres
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "name": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: */*
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        {
+          "id": 0,
+          "name": "",
+          "slug": "",
+          "createdAt": ""
+        }
+      '''
+    }
+  }
+}

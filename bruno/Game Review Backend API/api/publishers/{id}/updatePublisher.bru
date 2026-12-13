@@ -1,0 +1,71 @@
+meta {
+  name: updatePublisher
+  type: http
+  seq: 2
+  tags: [
+    publisher-controller
+  ]
+}
+
+put {
+  url: {{baseUrl}}/api/publishers/:id
+  body: json
+  auth: inherit
+}
+
+params:path {
+  id: 
+}
+
+body:json {
+  {
+    "name": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/publishers/:id
+    method: PUT
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "name": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: */*
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        {
+          "id": 0,
+          "name": "",
+          "slug": "",
+          "createdAt": ""
+        }
+      '''
+    }
+  }
+}

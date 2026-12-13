@@ -1,0 +1,61 @@
+meta {
+  name: getAllReviewsForAdmin
+  type: http
+  seq: 1
+  tags: [
+    review-controller
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/reviews/admin/all
+  body: none
+  auth: inherit
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/reviews/admin/all
+    method: GET
+    mode: none
+  }
+  
+  response: {
+    headers: {
+      Content-Type: */*
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        [
+          {
+            "id": 0,
+            "gameId": 0,
+            "gameTitle": "",
+            "gameSlug": "",
+            "title": "",
+            "summary": "",
+            "content": "",
+            "rating": 0,
+            "published": false,
+            "createdAt": "",
+            "updatedAt": ""
+          }
+        ]
+      '''
+    }
+  }
+}

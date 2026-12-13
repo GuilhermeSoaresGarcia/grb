@@ -1,0 +1,68 @@
+meta {
+  name: getPublishedReviewsByGameId
+  type: http
+  seq: 1
+  tags: [
+    review-controller
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/reviews/game/:gameId
+  body: none
+  auth: inherit
+}
+
+params:path {
+  gameId: 
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/reviews/game/:gameId
+    method: GET
+    mode: none
+    params:path: {
+      gameId: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: */*
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        [
+          {
+            "id": 0,
+            "gameId": 0,
+            "gameTitle": "",
+            "gameSlug": "",
+            "title": "",
+            "summary": "",
+            "content": "",
+            "rating": 0,
+            "published": false,
+            "createdAt": "",
+            "updatedAt": ""
+          }
+        ]
+      '''
+    }
+  }
+}

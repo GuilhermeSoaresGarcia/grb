@@ -1,0 +1,67 @@
+meta {
+  name: uploadImage
+  type: http
+  seq: 1
+  tags: [
+    review-image-controller
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/images
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "fileName": "",
+    "contentType": "",
+    "base64Data": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/images
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "fileName": "",
+        "contentType": "",
+        "base64Data": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: */*
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        {
+          "id": 0,
+          "fileName": "",
+          "contentType": "",
+          "url": ""
+        }
+      '''
+    }
+  }
+}

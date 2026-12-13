@@ -1,0 +1,87 @@
+meta {
+  name: createGame
+  type: http
+  seq: 2
+  tags: [
+    game-controller
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/games
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "",
+    "releaseYear": 0,
+    "publisherId": 0,
+    "genreIds": [],
+    "coverImageUrl": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: OK
+  
+  request: {
+    url: {{baseUrl}}/api/games
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "title": "",
+        "releaseYear": 0,
+        "publisherId": 0,
+        "genreIds": [],
+        "coverImageUrl": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: */*
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+        {
+          "id": 0,
+          "title": "",
+          "slug": "",
+          "releaseYear": 0,
+          "publisher": {
+            "id": 0,
+            "name": "",
+            "slug": "",
+            "createdAt": ""
+          },
+          "genres": [
+            {
+              "id": 0,
+              "name": "",
+              "slug": "",
+              "createdAt": ""
+            }
+          ],
+          "coverImageUrl": "",
+          "createdAt": ""
+        }
+      '''
+    }
+  }
+}
