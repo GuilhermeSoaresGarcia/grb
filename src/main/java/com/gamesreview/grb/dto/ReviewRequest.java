@@ -24,11 +24,5 @@ public record ReviewRequest(
         @Max(value = 10, message = "Rating must be at most 10")
         Integer rating,
 
-        @Size(max = 1000, message = "Pros cannot exceed 1000 characters")
-        String pros,
-
-        @Size(max = 1000, message = "Cons cannot exceed 1000 characters")
-        String cons,
-
         boolean published
 ) {}

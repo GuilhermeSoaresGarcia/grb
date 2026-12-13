@@ -53,7 +53,6 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public List<ReviewResponse> getPublishedReviewsByGameId(Long gameId) {
-        // Verify game exists first
         gameService.getGameEntityById(gameId);
         return reviewRepository.findByGameIdAndPublishedTrue(gameId).stream()
                 .map(this::mapToResponse)
@@ -70,8 +69,6 @@ public class ReviewService {
                 .summary(request.summary())
                 .content(request.content())
                 .rating(request.rating())
-                .pros(request.pros())
-                .cons(request.cons())
                 .published(request.published())
                 .build();
 
@@ -91,8 +88,6 @@ public class ReviewService {
         review.setSummary(request.summary());
         review.setContent(request.content());
         review.setRating(request.rating());
-        review.setPros(request.pros());
-        review.setCons(request.cons());
         review.setPublished(request.published());
 
         Review updatedReview = reviewRepository.save(review);
@@ -116,11 +111,10 @@ public class ReviewService {
                 review.getSummary(),
                 review.getContent(),
                 review.getRating(),
-                review.getPros(),
-                review.getCons(),
                 review.isPublished(),
                 review.getCreatedAt(),
                 review.getUpdatedAt()
         );
     }
 }
+

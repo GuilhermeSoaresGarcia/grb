@@ -3,6 +3,8 @@ package com.gamesreview.grb.service;
 import com.gamesreview.grb.dto.GameRequest;
 import com.gamesreview.grb.dto.GameResponse;
 import com.gamesreview.grb.entity.Game;
+import com.gamesreview.grb.entity.Genre;
+import com.gamesreview.grb.entity.Publisher;
 import com.gamesreview.grb.exception.ResourceNotFoundException;
 import com.gamesreview.grb.repository.GameRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,8 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,6 +23,8 @@ import java.util.stream.Collectors;
 public class GameService {
 
     private final GameRepository gameRepository;
+    private final PublisherService publisherService;
+    private final GenreService genreService;
 
     @Transactional(readOnly = true)
     public List<GameResponse> getAllGames() {
@@ -49,12 +55,20 @@ public class GameService {
             uniqueSlug = baseSlug + "-" + counter++;
         }
 
+        Publisher publisher = publisherService.getPublisherEntityById(request.publisherId());
+        Set<Genre> genres = new HashSet<>();
+        if (request.genreIds() != null) {
+            for (Long genreId : request.genreIds()) {
+                genres.add(genreService.getGenreEntityById(genreId));
+            }
+        }
+
         Game game = Game.builder()
                 .title(request.title())
                 .slug(uniqueSlug)
                 .releaseYear(request.releaseYear())
-                .developer(request.developer())
-                .genre(request.genre())
+                .publisher(publisher)
+                .genres(genres)
                 .coverImageUrl(request.coverImageUrl())
                 .build();
 
@@ -71,7 +85,6 @@ public class GameService {
             String uniqueSlug = baseSlug;
             int counter = 1;
             while (gameRepository.existsBySlug(uniqueSlug)) {
-                // Ensure we don't conflict with another game's slug
                 Game existingWithSlug = gameRepository.findBySlug(uniqueSlug).orElse(null);
                 if (existingWithSlug != null && existingWithSlug.getId().equals(id)) {
                     break;
@@ -81,10 +94,18 @@ public class GameService {
             game.setSlug(uniqueSlug);
         }
 
+        Publisher publisher = publisherService.getPublisherEntityById(request.publisherId());
+        Set<Genre> genres = new HashSet<>();
+        if (request.genreIds() != null) {
+            for (Long genreId : request.genreIds()) {
+                genres.add(genreService.getGenreEntityById(genreId));
+            }
+        }
+
         game.setTitle(request.title());
         game.setReleaseYear(request.releaseYear());
-        game.setDeveloper(request.developer());
-        game.setGenre(request.genre());
+        game.setPublisher(publisher);
+        game.setGenres(genres);
         game.setCoverImageUrl(request.coverImageUrl());
 
         Game updatedGame = gameRepository.save(game);
@@ -116,10 +137,13 @@ public class GameService {
                 game.getTitle(),
                 game.getSlug(),
                 game.getReleaseYear(),
-                game.getDeveloper(),
-                game.getGenre(),
+                publisherService.mapToResponse(game.getPublisher()),
+                game.getGenres().stream()
+                        .map(genreService::mapToResponse)
+                        .collect(Collectors.toList()),
                 game.getCoverImageUrl(),
                 game.getCreatedAt()
         );
     }
 }
+

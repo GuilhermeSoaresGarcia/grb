@@ -38,12 +38,6 @@ public class Review {
     @Column(nullable = false)
     private Integer rating;
 
-    @Column(length = 1000)
-    private String pros;
-
-    @Column(length = 1000)
-    private String cons;
-
     @Builder.Default
     @Column(nullable = false)
     private boolean published = false;
@@ -70,3 +64,4 @@ public class Review {
         updatedAt = Instant.now();
     }
 }
+

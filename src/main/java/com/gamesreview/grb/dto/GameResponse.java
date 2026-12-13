@@ -1,14 +1,15 @@
 package com.gamesreview.grb.dto;
 
 import java.time.Instant;
+import java.util.List;
 
 public record GameResponse(
         Long id,
         String title,
         String slug,
         Integer releaseYear,
-        String developer,
-        String genre,
+        PublisherResponse publisher,
+        List<GenreResponse> genres,
         String coverImageUrl,
         Instant createdAt
 ) {}

@@ -11,8 +11,6 @@ public record ReviewResponse(
         String summary,
         String content,
         Integer rating,
-        String pros,
-        String cons,
         boolean published,
         Instant createdAt,
         Instant updatedAt
