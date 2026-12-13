@@ -44,7 +44,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> {
                 if (isDev) {
-                    csrf.ignoringRequestMatchers("/h2-console/**", "/api/**");
+                    csrf.ignoringRequestMatchers("/h2-console/**", "/api/**", "/v3/api-docs/**", "/swagger-ui/**");
                 } else {
                     csrf.ignoringRequestMatchers("/api/**");
                 }
@@ -60,7 +60,7 @@ public class SecurityConfig {
             })
             .authorizeHttpRequests(auth -> {
                 if (isDev) {
-                    auth.requestMatchers("/h2-console/**").permitAll();
+                    auth.requestMatchers("/h2-console/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }
                 auth
                     .requestMatchers("/actuator/health").permitAll()
@@ -87,6 +87,8 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
         source.registerCorsConfiguration("/actuator/**", configuration);
+        source.registerCorsConfiguration("/v3/api-docs/**", configuration);
+        source.registerCorsConfiguration("/swagger-ui/**", configuration);
         return source;
     }
 

@@ -23,7 +23,12 @@ public class PublisherController {
         return ResponseEntity.ok(publisherService.getAllPublishers());
     }
 
-    @GetMapping("/{slug}")
+    @GetMapping("/{id}")
+    public ResponseEntity<PublisherResponse> getPublisherById(@PathVariable Long id) {
+        return ResponseEntity.ok(publisherService.mapToResponse(publisherService.getPublisherEntityById(id)));
+    }
+
+    @GetMapping("/slug/{slug}")
     public ResponseEntity<PublisherResponse> getPublisherBySlug(@PathVariable String slug) {
         return ResponseEntity.ok(publisherService.getPublisherBySlug(slug));
     }

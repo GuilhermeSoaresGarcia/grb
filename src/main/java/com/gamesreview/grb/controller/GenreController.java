@@ -23,7 +23,12 @@ public class GenreController {
         return ResponseEntity.ok(genreService.getAllGenres());
     }
 
-    @GetMapping("/{slug}")
+    @GetMapping("/{id}")
+    public ResponseEntity<GenreResponse> getGenreById(@PathVariable Long id) {
+        return ResponseEntity.ok(genreService.mapToResponse(genreService.getGenreEntityById(id)));
+    }
+
+    @GetMapping("/slug/{slug}")
     public ResponseEntity<GenreResponse> getGenreBySlug(@PathVariable String slug) {
         return ResponseEntity.ok(genreService.getGenreBySlug(slug));
     }

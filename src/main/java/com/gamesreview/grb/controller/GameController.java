@@ -23,7 +23,12 @@ public class GameController {
         return ResponseEntity.ok(gameService.getAllGames());
     }
 
-    @GetMapping("/{slug}")
+    @GetMapping("/{id}")
+    public ResponseEntity<GameResponse> getGameById(@PathVariable Long id) {
+        return ResponseEntity.ok(gameService.mapToResponse(gameService.getGameEntityById(id)));
+    }
+
+    @GetMapping("/slug/{slug}")
     public ResponseEntity<GameResponse> getGameBySlug(@PathVariable String slug) {
         return ResponseEntity.ok(gameService.getGameBySlug(slug));
     }
