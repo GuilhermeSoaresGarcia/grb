@@ -1,0 +1,28 @@
+meta {
+  name: Criar review
+  type: http
+  seq: 0
+}
+
+post {
+  url: http://localhost:8080/api/reviews
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "gameId": 1,
+    "title": "A Masterpiece of Turn-Based Combat",
+    "summary": "Stunning art direction paired with reactive mechanics.",
+    "content": "Full review body text goes here...",
+    "rating": 9,
+    "pros": "Art style, soundtrack, combat depth",
+    "cons": "Minor UI clutter",
+    "published": true
+  }
+}
+
+settings {
+  encodeUrl: true
+}
