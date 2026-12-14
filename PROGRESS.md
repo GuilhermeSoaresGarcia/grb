@@ -30,9 +30,9 @@
   - Image upload, retrieval, and deletion (`/api/images`)
 
 ## Next Steps
-- [ ] Verify all CRUD & auth endpoints in Bruno (`dev` profile)
-- [ ] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI)
-- [ ] Test `prod` profile locally against Supabase
+- [x] Verify all CRUD & auth endpoints in Bruno (`dev` profile)
+- [x] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI)
+- [x] Test `prod` profile locally against Supabase
 - [ ] Deploy backend to Koyeb or Render
 
 
