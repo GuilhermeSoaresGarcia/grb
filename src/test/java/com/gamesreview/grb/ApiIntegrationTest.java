@@ -34,6 +34,8 @@ class ApiIntegrationTest {
 
     private static Long publisherId;
     private static Long genreId;
+    private static Long platformId;
+    private static Long playEnvironmentId;
     private static Long gameId;
     private static Long reviewId;
     private static Long imageId;
@@ -50,6 +52,14 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$", isA(java.util.List.class)));
 
         mockMvc.perform(get("/api/genres"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", isA(java.util.List.class)));
+
+        mockMvc.perform(get("/api/platforms"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", isA(java.util.List.class)));
+
+        mockMvc.perform(get("/api/play-environments"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", isA(java.util.List.class)));
 
@@ -142,15 +152,66 @@ class ApiIntegrationTest {
 
     @Test
     @Order(5)
+    void testPlatformAndPlayEnvironmentCrud() throws Exception {
+        PlatformRequest platformReq = new PlatformRequest("Nintendo Switch");
+        MvcResult pResult = mockMvc.perform(post("/api/platforms")
+                        .header("Authorization", "Bearer dev-admin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(platformReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name", is("Nintendo Switch")))
+                .andReturn();
+
+        PlatformResponse createdPlatform = objectMapper.readValue(
+                pResult.getResponse().getContentAsString(), PlatformResponse.class);
+        platformId = createdPlatform.id();
+
+        mockMvc.perform(get("/api/platforms/{id}", platformId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slug", is("nintendo-switch")));
+
+        mockMvc.perform(get("/api/platforms/slug/nintendo-switch"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(platformId.intValue())));
+
+        PlayEnvironmentRequest peReq = new PlayEnvironmentRequest("Steam Deck OLED", "https://store.steampowered.com/");
+        MvcResult peResult = mockMvc.perform(post("/api/play-environments")
+                        .header("Authorization", "Bearer dev-admin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(peReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name", is("Steam Deck OLED")))
+                .andExpect(jsonPath("$.url", is("https://store.steampowered.com/")))
+                .andReturn();
+
+        PlayEnvironmentResponse createdPe = objectMapper.readValue(
+                peResult.getResponse().getContentAsString(), PlayEnvironmentResponse.class);
+        playEnvironmentId = createdPe.id();
+
+        mockMvc.perform(get("/api/play-environments/{id}", playEnvironmentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slug", is("steam-deck-oled")));
+
+        mockMvc.perform(get("/api/play-environments/slug/steam-deck-oled"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(playEnvironmentId.intValue())));
+    }
+
+    @Test
+    @Order(6)
     void testGameCrud() throws Exception {
         Set<Long> genreIds = new java.util.HashSet<>();
         genreIds.add(genreId);
+
+        Set<Long> platformIds = new java.util.HashSet<>();
+        platformIds.add(platformId);
 
         GameRequest gameReq = new GameRequest(
                 "The Legend of Zelda",
                 2023,
                 publisherId,
                 genreIds,
+                platformIds,
                 "https://example.com/zelda.jpg"
         );
 
@@ -161,6 +222,7 @@ class ApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title", is("The Legend of Zelda")))
                 .andExpect(jsonPath("$.releaseYear", is(2023)))
+                .andExpect(jsonPath("$.originalPlatforms", not(empty())))
                 .andReturn();
 
         GameResponse createdGame = objectMapper.readValue(
@@ -180,6 +242,7 @@ class ApiIntegrationTest {
                 2023,
                 publisherId,
                 genreIds,
+                platformIds,
                 "https://example.com/totk.jpg"
         );
         mockMvc.perform(put("/api/games/{id}", gameId)
@@ -191,7 +254,7 @@ class ApiIntegrationTest {
     }
 
     @Test
-    @Order(6)
+    @Order(7)
     void testReviewCrud() throws Exception {
         ReviewRequest reviewReq = new ReviewRequest(
                 gameId,
@@ -199,6 +262,7 @@ class ApiIntegrationTest {
                 "An amazing game with incredible exploration.",
                 "Full content of the review goes here...",
                 10,
+                playEnvironmentId,
                 true
         );
 
@@ -209,6 +273,7 @@ class ApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title", is("Masterpiece!")))
                 .andExpect(jsonPath("$.rating", is(10)))
+                .andExpect(jsonPath("$.playedIn.id", is(playEnvironmentId.intValue())))
                 .andExpect(jsonPath("$.published", is(true)))
                 .andReturn();
 
@@ -239,6 +304,7 @@ class ApiIntegrationTest {
                 "An updated summary.",
                 "Updated full content...",
                 10,
+                playEnvironmentId,
                 true
         );
         mockMvc.perform(put("/api/reviews/{id}", reviewId)
@@ -250,7 +316,7 @@ class ApiIntegrationTest {
     }
 
     @Test
-    @Order(7)
+    @Order(8)
     void testImageUploadAndRetrieval() throws Exception {
         String tinyGifBase64 = "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
@@ -287,13 +353,21 @@ class ApiIntegrationTest {
     }
 
     @Test
-    @Order(8)
+    @Order(9)
     void testCleanupDeletions() throws Exception {
         mockMvc.perform(delete("/api/reviews/{id}", reviewId)
                         .header("Authorization", "Bearer dev-admin"))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(delete("/api/games/{id}", gameId)
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/platforms/{id}", platformId)
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/play-environments/{id}", playEnvironmentId)
                         .header("Authorization", "Bearer dev-admin"))
                 .andExpect(status().isNoContent());
 

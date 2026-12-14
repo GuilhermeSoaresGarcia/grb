@@ -6,23 +6,27 @@
 - [x] JPA Entities & Repositories:
   - `Publisher` (publishers table, name/slug, unique & not null) with `PublisherRepository` & `PublisherService`
   - `Genre` (genres table, name/slug, unique & not null) with `GenreRepository` & `GenreService`
-  - `Game` updated with `@ManyToOne Publisher` and `@ManyToMany Set<Genre>` (game_genres join table)
-  - `Review` updated (removed `pros` and `cons`)
+  - `Platform` (platforms table, name/slug, unique & not null) with `PlatformRepository` & `PlatformService`
+  - `PlayEnvironment` (play_environments table, name/slug, optional url) with `PlayEnvironmentRepository` & `PlayEnvironmentService`
+  - `Game` updated with `@ManyToOne Publisher`, `@ManyToMany Set<Genre>` (game_genres join table), and `@ManyToMany Set<Platform> originalPlatforms` (game_original_platforms join table)
+  - `Review` updated with `@ManyToOne PlayEnvironment playedIn` (play_environment_id column)
   - `ReviewImage` (review_images table, base64 text storage, max ~1MB decoded) with `ReviewImageRepository` & `ReviewImageService`
-- [x] DTOs (`PublisherRequest/Response`, `GenreRequest/Response`, updated `GameRequest/Response`, updated `ReviewRequest/Response`, `ImageUploadRequest/Response`)
+- [x] DTOs (`PublisherRequest/Response`, `GenreRequest/Response`, `PlatformRequest/Response`, `PlayEnvironmentRequest/Response`, updated `GameRequest/Response`, updated `ReviewRequest/Response`, `ImageUploadRequest/Response`)
 - [x] REST Controllers:
   - `/api/publishers` (public GET, admin-only POST/PUT/DELETE)
   - `/api/genres` (public GET, admin-only POST/PUT/DELETE)
-  - `/api/games` (public GET, admin-only POST/PUT/DELETE with nested publisher & genres)
-  - `/api/reviews` (public GET, admin-only POST/PUT/DELETE)
+  - `/api/platforms` (public GET, admin-only POST/PUT/DELETE)
+  - `/api/play-environments` (public GET, admin-only POST/PUT/DELETE)
+  - `/api/games` (public GET, admin-only POST/PUT/DELETE with nested publisher, genres, & original platforms)
+  - `/api/reviews` (public GET, admin-only POST/PUT/DELETE with nested play environment)
   - `/api/images` (public GET /{id}, admin-only POST upload & DELETE /{id})
-- [x] Standardized Lookup Routes (`GET /{id}` and `GET /slug/{slug}` for Game, Publisher, and Genre controllers)
+- [x] Standardized Lookup Routes (`GET /{id}` and `GET /slug/{slug}` for Game, Publisher, Genre, Platform, and PlayEnvironment controllers)
 - [x] Swagger / OpenAPI integration (`springdoc-openapi-starter-webmvc-ui` 3.0.0, `OpenApiConfig`, dev profile security config for swagger & api-docs, disabled in `application-prod.properties`)
 - [x] GlobalExceptionHandler, and `@Profile("dev")` mock `JwtDecoder`
 - [x] Automated integration tests (`ApiIntegrationTest.java`) using `@SpringBootTest`, `@AutoConfigureMockMvc`, and `@ActiveProfiles("dev")` covering:
-  - Public GET endpoints (`/api/publishers`, `/api/genres`, `/api/games`, `/api/reviews`, `/actuator/health`)
+  - Public GET endpoints (`/api/publishers`, `/api/genres`, `/api/platforms`, `/api/play-environments`, `/api/games`, `/api/reviews`, `/actuator/health`)
   - Bearer token authentication & authorization (`Bearer dev-admin` vs unauthenticated)
-  - CRUD operations for publishers, genres, games, and reviews
+  - CRUD operations for publishers, genres, platforms, play environments, games, and reviews
   - Image upload, retrieval, and deletion (`/api/images`)
 
 ## Next Steps
@@ -30,5 +34,6 @@
 - [ ] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI)
 - [ ] Test `prod` profile locally against Supabase
 - [ ] Deploy backend to Koyeb or Render
+
 
 
