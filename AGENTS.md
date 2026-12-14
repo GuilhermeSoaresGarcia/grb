@@ -8,7 +8,7 @@
 - **Database:** H2 (`dev` profile with `create-drop`) and Supabase PostgreSQL (`prod` profile with `update`). **No Flyway/Liquibase.**
 
 ## Authentication & Authorization
-- Decoupled architecture: Frontend (Vue) authenticates via **Supabase Auth** and sends `Authorization: Bearer <JWT>`.
+- Decoupled architecture: Frontend (React) authenticates via **Supabase Auth** and sends `Authorization: Bearer <JWT>`.
 - Spring acts as an **OAuth2 Resource Server** validating Supabase JWTs via `jwk-set-uri`.
 - Public endpoints: All `GET /api/**` routes and `/actuator/health` are publicly readable.
 - Protected endpoints: `POST`, `PUT`, `DELETE` require a valid JWT **and** must match the configured admin user claim (`app.admin.email` or `sub` UUID).
