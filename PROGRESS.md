@@ -19,10 +19,14 @@
 - [x] Standardized Lookup Routes (`GET /{id}` and `GET /slug/{slug}` for Game, Publisher, and Genre controllers)
 - [x] Swagger / OpenAPI integration (`springdoc-openapi-starter-webmvc-ui` 3.0.0, `OpenApiConfig`, dev profile security config for swagger & api-docs, disabled in `application-prod.properties`)
 - [x] GlobalExceptionHandler, and `@Profile("dev")` mock `JwtDecoder`
+- [x] Automated integration tests (`ApiIntegrationTest.java`) using `@SpringBootTest`, `@AutoConfigureMockMvc`, and `@ActiveProfiles("dev")` covering:
+  - Public GET endpoints (`/api/publishers`, `/api/genres`, `/api/games`, `/api/reviews`, `/actuator/health`)
+  - Bearer token authentication & authorization (`Bearer dev-admin` vs unauthenticated)
+  - CRUD operations for publishers, genres, games, and reviews
+  - Image upload, retrieval, and deletion (`/api/images`)
 
 ## Next Steps
 - [ ] Verify all CRUD & auth endpoints in Bruno (`dev` profile)
-- [ ] Add automated integration tests (`@SpringBootTest` / `MockMvc`) for public vs. admin endpoints
 - [ ] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI)
 - [ ] Test `prod` profile locally against Supabase
 - [ ] Deploy backend to Koyeb or Render
