@@ -5,6 +5,7 @@ import com.gamesreview.grb.dto.GameResponse;
 import com.gamesreview.grb.entity.Game;
 import com.gamesreview.grb.entity.Genre;
 import com.gamesreview.grb.entity.Publisher;
+import com.gamesreview.grb.entity.Platform;
 import com.gamesreview.grb.exception.ResourceNotFoundException;
 import com.gamesreview.grb.repository.GameRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class GameService {
     private final GameRepository gameRepository;
     private final PublisherService publisherService;
     private final GenreService genreService;
+    private final PlatformService platformService;
 
     @Transactional(readOnly = true)
     public List<GameResponse> getAllGames() {
@@ -63,12 +65,20 @@ public class GameService {
             }
         }
 
+        Set<Platform> originalPlatforms = new HashSet<>();
+        if (request.originalPlatformIds() != null) {
+            for (Long platformId : request.originalPlatformIds()) {
+                originalPlatforms.add(platformService.getPlatformEntityById(platformId));
+            }
+        }
+
         Game game = Game.builder()
                 .title(request.title())
                 .slug(uniqueSlug)
                 .releaseYear(request.releaseYear())
                 .publisher(publisher)
                 .genres(genres)
+                .originalPlatforms(originalPlatforms)
                 .coverImageUrl(request.coverImageUrl())
                 .build();
 
@@ -102,10 +112,18 @@ public class GameService {
             }
         }
 
+        Set<Platform> originalPlatforms = new HashSet<>();
+        if (request.originalPlatformIds() != null) {
+            for (Long platformId : request.originalPlatformIds()) {
+                originalPlatforms.add(platformService.getPlatformEntityById(platformId));
+            }
+        }
+
         game.setTitle(request.title());
         game.setReleaseYear(request.releaseYear());
         game.setPublisher(publisher);
         game.setGenres(genres);
+        game.setOriginalPlatforms(originalPlatforms);
         game.setCoverImageUrl(request.coverImageUrl());
 
         Game updatedGame = gameRepository.save(game);
@@ -140,6 +158,9 @@ public class GameService {
                 publisherService.mapToResponse(game.getPublisher()),
                 game.getGenres().stream()
                         .map(genreService::mapToResponse)
+                        .collect(Collectors.toList()),
+                game.getOriginalPlatforms().stream()
+                        .map(platformService::mapToResponse)
                         .collect(Collectors.toList()),
                 game.getCoverImageUrl(),
                 game.getCreatedAt()

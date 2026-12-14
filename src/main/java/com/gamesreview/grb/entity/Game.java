@@ -41,6 +41,15 @@ public class Game {
     @Builder.Default
     private Set<Genre> genres = new HashSet<>();
 
+    @ManyToMany
+    @JoinTable(
+            name = "game_original_platforms",
+            joinColumns = @JoinColumn(name = "game_id"),
+            inverseJoinColumns = @JoinColumn(name = "platform_id")
+    )
+    @Builder.Default
+    private Set<Platform> originalPlatforms = new HashSet<>();
+
     private String coverImageUrl;
 
     @Column(nullable = false, updatable = false)

@@ -38,6 +38,10 @@ public class Review {
     @Column(nullable = false)
     private Integer rating;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "play_environment_id")
+    private PlayEnvironment playedIn;
+
     @Builder.Default
     @Column(nullable = false)
     private boolean published = false;
@@ -64,4 +68,5 @@ public class Review {
         updatedAt = Instant.now();
     }
 }
+
 

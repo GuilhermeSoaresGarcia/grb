@@ -10,6 +10,7 @@ public record GameResponse(
         Integer releaseYear,
         PublisherResponse publisher,
         List<GenreResponse> genres,
+        List<PlatformResponse> originalPlatforms,
         String coverImageUrl,
         Instant createdAt
 ) {}

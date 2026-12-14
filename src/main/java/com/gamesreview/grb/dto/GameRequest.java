@@ -16,5 +16,7 @@ public record GameRequest(
         @NotNull(message = "Genre IDs are required")
         Set<Long> genreIds,
 
+        Set<Long> originalPlatformIds,
+
         String coverImageUrl
 ) {}

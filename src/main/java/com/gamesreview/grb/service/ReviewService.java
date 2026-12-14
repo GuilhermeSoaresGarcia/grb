@@ -3,6 +3,7 @@ package com.gamesreview.grb.service;
 import com.gamesreview.grb.dto.ReviewRequest;
 import com.gamesreview.grb.dto.ReviewResponse;
 import com.gamesreview.grb.entity.Game;
+import com.gamesreview.grb.entity.PlayEnvironment;
 import com.gamesreview.grb.entity.Review;
 import com.gamesreview.grb.exception.ResourceNotFoundException;
 import com.gamesreview.grb.repository.ReviewRepository;
@@ -19,6 +20,7 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final GameService gameService;
+    private final PlayEnvironmentService playEnvironmentService;
 
     @Transactional(readOnly = true)
     public List<ReviewResponse> getAllPublishedReviews() {
@@ -62,6 +64,9 @@ public class ReviewService {
     @Transactional
     public ReviewResponse createReview(ReviewRequest request) {
         Game game = gameService.getGameEntityById(request.gameId());
+        PlayEnvironment playedIn = request.playedInId() != null
+                ? playEnvironmentService.getPlayEnvironmentEntityById(request.playedInId())
+                : null;
 
         Review review = Review.builder()
                 .game(game)
@@ -69,6 +74,7 @@ public class ReviewService {
                 .summary(request.summary())
                 .content(request.content())
                 .rating(request.rating())
+                .playedIn(playedIn)
                 .published(request.published())
                 .build();
 
@@ -82,12 +88,16 @@ public class ReviewService {
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
 
         Game game = gameService.getGameEntityById(request.gameId());
+        PlayEnvironment playedIn = request.playedInId() != null
+                ? playEnvironmentService.getPlayEnvironmentEntityById(request.playedInId())
+                : null;
 
         review.setGame(game);
         review.setTitle(request.title());
         review.setSummary(request.summary());
         review.setContent(request.content());
         review.setRating(request.rating());
+        review.setPlayedIn(playedIn);
         review.setPublished(request.published());
 
         Review updatedReview = reviewRepository.save(review);
@@ -111,10 +121,12 @@ public class ReviewService {
                 review.getSummary(),
                 review.getContent(),
                 review.getRating(),
+                review.getPlayedIn() != null ? playEnvironmentService.mapToResponse(review.getPlayedIn()) : null,
                 review.isPublished(),
                 review.getCreatedAt(),
                 review.getUpdatedAt()
         );
     }
 }
+
 

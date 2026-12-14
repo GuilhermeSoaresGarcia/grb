@@ -24,5 +24,7 @@ public record ReviewRequest(
         @Max(value = 10, message = "Rating must be at most 10")
         Integer rating,
 
+        Long playedInId,
+
         boolean published
 ) {}

@@ -11,6 +11,7 @@ public record ReviewResponse(
         String summary,
         String content,
         Integer rating,
+        PlayEnvironmentResponse playedIn,
         boolean published,
         Instant createdAt,
         Instant updatedAt
