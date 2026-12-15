@@ -43,6 +43,18 @@ class ApiIntegrationTest {
     @Test
     @Order(1)
     void testPublicEndpointsAndHealth() throws Exception {
+        mockMvc.perform(get("/api"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name", is("Game Review Backend API")))
+                .andExpect(jsonPath("$.version", is("1.0.0")))
+                .andExpect(jsonPath("$.status", is("UP")))
+                .andExpect(jsonPath("$.endpoints", isA(java.util.Map.class)));
+
+        mockMvc.perform(get("/api/"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name", is("Game Review Backend API")));
+
+
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("UP")));
