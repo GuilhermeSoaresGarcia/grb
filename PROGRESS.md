@@ -2,15 +2,15 @@
 
 ## Completed
 - [x] Spring Boot 4.2.0 + Java 25 setup & `.properties` profiles (`dev` H2, `prod` Supabase)
-- [x] `SecurityConfig` with OAuth2 Resource Server JWT + CORS
+- [x] `SecurityConfig` with OAuth2 Resource Server JWT (`ES256` JWS algorithm) + CORS
 - [x] JPA Entities & Repositories:
-  - `Publisher` (publishers table, name/slug, unique & not null) with `PublisherRepository` & `PublisherService`
-  - `Genre` (genres table, name/slug, unique & not null) with `GenreRepository` & `GenreService`
-  - `Platform` (platforms table, name/slug, unique & not null) with `PlatformRepository` & `PlatformService`
-  - `PlayEnvironment` (play_environments table, name/slug, optional url) with `PlayEnvironmentRepository` & `PlayEnvironmentService`
-  - `Game` updated with `@ManyToOne Publisher`, `@ManyToMany Set<Genre>` (game_genres join table), and `@ManyToMany Set<Platform> originalPlatforms` (game_original_platforms join table)
-  - `Review` updated with `@ManyToOne PlayEnvironment playedIn` (play_environment_id column)
-  - `ReviewImage` (review_images table, base64 text storage, max ~1MB decoded) with `ReviewImageRepository` & `ReviewImageService`
+  - `Publisher` (`publishers` table, `name`/`slug`, unique & not null) with `PublisherRepository` & `PublisherService`
+  - `Genre` (`genres` table, `name`/`slug`, unique & not null) with `GenreRepository` & `GenreService`
+  - `Platform` (`platforms` table, `name`/`slug`, unique & not null) with `PlatformRepository` & `PlatformService`
+  - `PlayEnvironment` (`play_environments` table, `name`/`slug`, optional `url`) with `PlayEnvironmentRepository` & `PlayEnvironmentService`
+  - `Game` updated with `@ManyToOne Publisher`, `@ManyToMany Set<Genre>` (`game_genres` join table), and `@ManyToMany Set<Platform> originalPlatforms` (`game_original_platforms` join table)
+  - `Review` updated with `@ManyToOne PlayEnvironment playedIn` (`play_environment_id` column)
+  - `ReviewImage` (`review_images` table, base64 text storage, max ~1MB decoded) with `ReviewImageRepository` & `ReviewImageService`
 - [x] DTOs (`PublisherRequest/Response`, `GenreRequest/Response`, `PlatformRequest/Response`, `PlayEnvironmentRequest/Response`, updated `GameRequest/Response`, updated `ReviewRequest/Response`, `ImageUploadRequest/Response`)
 - [x] REST Controllers:
   - `/api/publishers` (public GET, admin-only POST/PUT/DELETE)
@@ -19,21 +19,20 @@
   - `/api/play-environments` (public GET, admin-only POST/PUT/DELETE)
   - `/api/games` (public GET, admin-only POST/PUT/DELETE with nested publisher, genres, & original platforms)
   - `/api/reviews` (public GET, admin-only POST/PUT/DELETE with nested play environment)
-  - `/api/images` (public GET /{id}, admin-only POST upload & DELETE /{id})
+  - `/api/images` (public GET `/{id}`, admin-only POST upload & DELETE `/{id}`)
 - [x] Standardized Lookup Routes (`GET /{id}` and `GET /slug/{slug}` for Game, Publisher, Genre, Platform, and PlayEnvironment controllers)
-- [x] Swagger / OpenAPI integration (`springdoc-openapi-starter-webmvc-ui` 3.0.0, `OpenApiConfig`, dev profile security config for swagger & api-docs, disabled in `application-prod.properties`)
-- [x] GlobalExceptionHandler, and `@Profile("dev")` mock `JwtDecoder`
+- [x] Swagger / OpenAPI integration (`springdoc-openapi-starter-webmvc-ui` 3.0.0, `OpenApiConfig`, dev profile security config for swagger & api-docs, disabled in `application-prod.properties`) & Bruno API collection
+- [x] `GlobalExceptionHandler` and `@Profile("dev")` mock `JwtDecoder`
 - [x] Automated integration tests (`ApiIntegrationTest.java`) using `@SpringBootTest`, `@AutoConfigureMockMvc`, and `@ActiveProfiles("dev")` covering:
   - Public GET endpoints (`/api/publishers`, `/api/genres`, `/api/platforms`, `/api/play-environments`, `/api/games`, `/api/reviews`, `/actuator/health`)
   - Bearer token authentication & authorization (`Bearer dev-admin` vs unauthenticated)
   - CRUD operations for publishers, genres, platforms, play environments, games, and reviews
   - Image upload, retrieval, and deletion (`/api/images`)
+- [x] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI) & verified `prod` profile end-to-end
+- [x] Added multi-stage Java 25 `Dockerfile` (`-Xmx350m -XX:+UseSerialGC`) and deployed live to Render (`https://onrender.com`)
+- [x] Configured Cron-job.org keep-alive monitor (`/actuator/health`) to prevent free-tier cold starts and DB pausing
 
 ## Next Steps
-- [x] Verify all CRUD & auth endpoints in Bruno (`dev` profile)
-- [x] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI)
-- [x] Test `prod` profile locally against Supabase
-- [ ] Deploy backend to Koyeb or Render
-
-
-
+- [ ] Scaffold separate React + TypeScript + Vite frontend repository (`grb-frontend`)
+- [ ] Integrate `@supabase/supabase-js` Auth and connect frontend to `https://onrender.com`
+- [ ] Deploy React frontend to Vercel and update `CORS_ALLOWED_ORIGINS` on Render
