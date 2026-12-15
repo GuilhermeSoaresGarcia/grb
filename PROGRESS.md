@@ -20,6 +20,8 @@
   - `/api/games` (public GET, admin-only POST/PUT/DELETE with nested publisher, genres, & original platforms)
   - `/api/reviews` (public GET, admin-only POST/PUT/DELETE with nested play environment)
   - `/api/images` (public GET `/{id}`, admin-only POST upload & DELETE `/{id}`)
+  - `/api` / `/api/` (public root discovery controller `ApiRootController` returning API metadata and structured map of public GET endpoints)
+
 - [x] Standardized Lookup Routes (`GET /{id}` and `GET /slug/{slug}` for Game, Publisher, Genre, Platform, and PlayEnvironment controllers)
 - [x] Swagger / OpenAPI integration (`springdoc-openapi-starter-webmvc-ui` 3.0.0, `OpenApiConfig`, dev profile security config for swagger & api-docs, disabled in `application-prod.properties`) & Bruno API collection
 - [x] `GlobalExceptionHandler` and `@Profile("dev")` mock `JwtDecoder`
