@@ -30,7 +30,8 @@
   - Bearer token authentication & authorization (`Bearer dev-admin` vs unauthenticated)
   - CRUD operations for publishers, genres, platforms, play environments, games, and reviews
   - Image upload, retrieval, and deletion (`/api/images`)
-- [x] Set up Supabase project (PostgreSQL Transaction Pooler + Supabase Auth JWKS URI) & verified `prod` profile end-to-end
+- [x] Development database seeder (`DevDataSeeder.java`) with `@Profile("dev")`, `@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)`, and duplicate check (`publisherRepository.count() == 0`) seeding sample publishers, genres, platforms, play environments, games, and reviews.
+- [x] Configured `ApiIntegrationTest.java` with `@TestPropertySource(properties = "app.seed.enabled=false")` to maintain clean integration tests.
 - [x] Added multi-stage Java 25 `Dockerfile` (`-Xmx350m -XX:+UseSerialGC`) and deployed live to Render (`https://onrender.com`)
 - [x] Configured Cron-job.org keep-alive monitor (`/actuator/health`) to prevent free-tier cold starts and DB pausing
 

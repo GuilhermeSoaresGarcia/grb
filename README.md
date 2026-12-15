@@ -67,7 +67,7 @@ grb/
 * Maven Wrapper incluído no repositório (`./mvnw`).
 
 ### 1. Ambiente de Desenvolvimento (`dev`)
-Por padrão, a aplicação inicia no perfil `dev` utilizando banco **H2 em memória** (`create-drop`), **Swagger UI habilitado** e um decodificador JWT local para facilitar testes offline.
+Por padrão, a aplicação inicia no perfil `dev` utilizando banco **H2 em memória** (`create-drop`), **Swagger UI habilitado**, **semeador automático de dados de desenvolvimento** (`DevDataSeeder` configurável via `app.seed.enabled=true`) e um decodificador JWT local para facilitar testes offline.
 
 ```bash
 # Executar a aplicação localmente
