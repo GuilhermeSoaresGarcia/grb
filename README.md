@@ -121,7 +121,6 @@ set -a && source .env && set +a
 | Recurso | Método | Endpoint | Acesso | Descrição |
 | :--- | :--- | :--- | :--- | :--- |
 | **API Root** | `GET` | `/api` ou `/api/` | Público | Discovery root com metadados e mapa de endpoints públicos |
-
 | **Health** | `GET` | `/actuator/health` | Público | Verifica status da API e conexão com o banco |
 | **Games** | `GET` | `/api/games` | Público | Lista todos os jogos |
 | **Games** | `GET` | `/api/games/{id}` ou `/api/games/slug/{slug}` | Público | Busca jogo por ID ou slug |
