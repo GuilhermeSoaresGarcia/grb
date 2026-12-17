@@ -1,5 +1,9 @@
 package com.gamesreview.grb.config;
 
+import com.gamesreview.grb.entity.AccountStatus;
+import com.gamesreview.grb.entity.AppUser;
+import com.gamesreview.grb.entity.UserRole;
+import com.gamesreview.grb.repository.AppUserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,17 +28,19 @@ import org.springframework.context.annotation.Profile;
 import java.time.Instant;
 import java.util.Map;
 
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final Environment environment;
+    private final AppUserRepository appUserRepository;
+
     @Value("${app.admin.email:admin@gamesreview.com}")
     private String adminEmail;
 
-    public SecurityConfig(Environment environment) {
+    public SecurityConfig(Environment environment, AppUserRepository appUserRepository) {
         this.environment = environment;
+        this.appUserRepository = appUserRepository;
     }
 
     @Bean
@@ -64,11 +70,18 @@ public class SecurityConfig {
                 }
                 auth
                     .requestMatchers("/actuator/health").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/reviews/admin/all").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/api/users/register").authenticated()
+                    .requestMatchers(HttpMethod.GET, "/api/users/{id}/avatar").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/users/me").hasAnyRole("ADMIN", "REVIEWER")
+                    .requestMatchers(HttpMethod.PUT, "/api/users/me").hasAnyRole("ADMIN", "REVIEWER")
+                    .requestMatchers("/api/users/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.GET, "/api/publishers/**", "/api/genres/**", "/api/platforms/**", "/api/play-environments/**", "/api/games/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/**").hasRole("ADMIN")
-                    .requestMatchers(HttpMethod.PUT, "/api/**").hasRole("ADMIN")
-                    .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/api/reviews/**", "/api/images/**").hasAnyRole("ADMIN", "REVIEWER")
+                    .requestMatchers(HttpMethod.PUT, "/api/reviews/**", "/api/images/**").hasAnyRole("ADMIN", "REVIEWER")
+                    .requestMatchers(HttpMethod.DELETE, "/api/reviews/**", "/api/images/**").hasAnyRole("ADMIN", "REVIEWER")
                     .anyRequest().authenticated();
             })
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
@@ -80,7 +93,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:5173"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
@@ -102,25 +115,40 @@ public class SecurityConfig {
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
             var authorities = grantedAuthoritiesConverter.convert(jwt);
             String email = jwt.getClaimAsString("email");
-            if (email != null && email.equalsIgnoreCase(adminEmail)) {
-                boolean hasAdmin = authorities.stream()
-                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-                if (!hasAdmin) {
-                    var mutableAuthorities = new java.util.ArrayList<>(authorities);
-                    mutableAuthorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"));
-                    return mutableAuthorities;
-                }
+            if (email == null) {
+                return List.of();
             }
-            return authorities;
+
+            AppUser user = appUserRepository.findByEmail(email).orElse(null);
+            if (user == null) {
+                boolean isAdmin = email.equalsIgnoreCase(adminEmail);
+                if (isAdmin) {
+                    return List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"));
+                }
+                return List.of();
+            }
+
+            if (user.getStatus() != AccountStatus.APPROVED) {
+                return List.of();
+            }
+
+            var mutableAuthorities = new java.util.ArrayList<org.springframework.security.core.GrantedAuthority>();
+            if (user.getRole() == UserRole.ADMIN) {
+                mutableAuthorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"));
+            } else if (user.getRole() == UserRole.REVIEWER) {
+                mutableAuthorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_REVIEWER"));
+            }
+            return mutableAuthorities;
         });
         return jwtAuthenticationConverter;
     }
+
     @Bean
     @Profile("dev")
     public JwtDecoder devJwtDecoder() {
         return tokenValue -> {
+            Instant now = Instant.now();
             if ("dev-admin".equals(tokenValue)) {
-                Instant now = Instant.now();
                 return new Jwt(
                         tokenValue,
                         now,
@@ -132,9 +160,32 @@ public class SecurityConfig {
                                 "roles", List.of("ADMIN")
                         )
                 );
+            } else if ("dev-reviewer".equals(tokenValue)) {
+                return new Jwt(
+                        tokenValue,
+                        now,
+                        now.plusSeconds(3600),
+                        Map.of("alg", "none"),
+                        Map.of(
+                                "sub", "dev-reviewer-uuid",
+                                "email", "reviewer@grb.local",
+                                "roles", List.of("REVIEWER")
+                        )
+                );
+            } else if ("dev-pending".equals(tokenValue)) {
+                return new Jwt(
+                        tokenValue,
+                        now,
+                        now.plusSeconds(3600),
+                        Map.of("alg", "none"),
+                        Map.of(
+                                "sub", "dev-pending-uuid",
+                                "email", "pending@grb.local",
+                                "roles", List.of("REVIEWER")
+                        )
+                );
             }
-            throw new IllegalArgumentException("Invalid dev token. Use 'dev-admin'");
+            throw new IllegalArgumentException("Invalid dev token. Use 'dev-admin', 'dev-reviewer', or 'dev-pending'");
         };
     }
 }
-
