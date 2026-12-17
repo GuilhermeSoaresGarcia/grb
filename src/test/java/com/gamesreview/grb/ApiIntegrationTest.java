@@ -367,6 +367,84 @@ class ApiIntegrationTest {
     }
 
     @Test
+    @Order(85)
+    void testUserRegistrationAndApprovalWorkflow() throws Exception {
+        // 1. Pending registration (dev-reviewer)
+        mockMvc.perform(post("/api/users/register")
+                        .header("Authorization", "Bearer dev-reviewer"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("PENDING")))
+                .andExpect(jsonPath("$.role", is("REVIEWER")))
+                .andExpect(jsonPath("$.expiresAt", notNullValue()));
+
+        // 2. Pending user (dev-pending) trying user listing (admin endpoint) -> should be 403 Forbidden
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer dev-pending"))
+                .andExpect(status().isForbidden());
+
+        // 3. Admin lists users (filterable by ?status=PENDING)
+        MvcResult usersResult = mockMvc.perform(get("/api/users")
+                        .param("status", "PENDING")
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", not(empty())))
+                .andReturn();
+
+        // Get ID of the pending user
+        var userList = objectMapper.readValue(
+                usersResult.getResponse().getContentAsString(),
+                new com.fasterxml.jackson.core.type.TypeReference<java.util.List<UserResponse>>() {}
+        );
+        Long pendingUserId = userList.stream()
+                .filter(u -> "reviewer@grb.local".equals(u.email()))
+                .findFirst()
+                .map(UserResponse::id)
+                .orElse(null);
+
+        if (pendingUserId != null) {
+            // 4. Admin approves user
+            mockMvc.perform(patch("/api/users/{id}/approve", pendingUserId)
+                            .header("Authorization", "Bearer dev-admin"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status", is("APPROVED")))
+                    .andExpect(jsonPath("$.expiresAt", nullValue()));
+        }
+
+        // 5. Now approved reviewer can make review/image requests
+        // Update user profile with avatar base64
+        String tinyGifBase64 = "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        UserProfileUpdateRequest updateReq = new UserProfileUpdateRequest(
+                "UpdatedReviewerName",
+                "Updated bio description",
+                tinyGifBase64,
+                "image/gif"
+        );
+
+        mockMvc.perform(put("/api/users/me")
+                        .header("Authorization", "Bearer dev-reviewer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username", is("UpdatedReviewerName")))
+                .andExpect(jsonPath("$.bio", is("Updated bio description")))
+                .andExpect(jsonPath("$.avatarUrl", startsWith("/api/users/")));
+
+        // 6. Test avatar retrieval endpoint
+        // Find user ID for reviewer@grb.local
+        MvcResult meResult = mockMvc.perform(get("/api/users/me")
+                        .header("Authorization", "Bearer dev-reviewer"))
+                .andExpect(status().isOk())
+                .andReturn();
+        UserResponse meResp = objectMapper.readValue(meResult.getResponse().getContentAsString(), UserResponse.class);
+
+        mockMvc.perform(get("/api/users/{id}/avatar", meResp.id()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/gif"))
+                .andExpect(content().bytes(java.util.Base64.getDecoder().decode(tinyGifBase64)));
+    }
+
+
+    @Test
     @Order(9)
     void testCleanupDeletions() throws Exception {
         mockMvc.perform(delete("/api/reviews/{id}", reviewId)

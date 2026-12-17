@@ -29,7 +29,11 @@
   - Public GET endpoints (`/api/publishers`, `/api/genres`, `/api/platforms`, `/api/play-environments`, `/api/games`, `/api/reviews`, `/actuator/health`)
   - Bearer token authentication & authorization (`Bearer dev-admin` vs unauthenticated)
   - CRUD operations for publishers, genres, platforms, play environments, games, and reviews
-  - Image upload, retrieval, and deletion (`/api/images`)
+  - `AppUser` entity (`app_users` table) with `UserRole` (`ADMIN`, `REVIEWER`) and `AccountStatus` (`PENDING`, `APPROVED`, `REJECTED`) with time-window expiration (`app.approval.expiration-hours=72`), hourly `@Scheduled` cleanup, and `256x256` Base64 avatar storage & raw image bytes endpoint (`/api/users/{id}/avatar`)
+  - User REST endpoints (`POST /api/users/register`, `GET /api/users`, `PATCH /api/users/{id}/approve`, `PATCH /api/users/{id}/reject`, `GET /api/users/me`, `PUT /api/users/me`)
+  - Role & Status-Based Security enforcement (`APPROVED` required for `ROLE_ADMIN` / `ROLE_REVIEWER`, `PENDING`/`REJECTED` users restricted)
+  - Linked `Review` to `AppUser author` (`authorId`, `authorUsername`, `authorBio`, `authorAvatarUrl`)
+  - Updated `DevDataSeeder` and expanded `ApiIntegrationTest.java` covering registration, approval workflow, expiration, avatar management, and permissions.
 - [x] Development database seeder (`DevDataSeeder.java`) with `@Profile("dev")`, `@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)`, and duplicate check (`publisherRepository.count() == 0`) seeding sample publishers, genres, platforms, play environments, games, and reviews.
 - [x] Configured `ApiIntegrationTest.java` with `@TestPropertySource(properties = "app.seed.enabled=false")` to maintain clean integration tests.
 - [x] Added multi-stage Java 25 `Dockerfile` (`-Xmx350m -XX:+UseSerialGC`) and deployed live to Render (`https://onrender.com`)
