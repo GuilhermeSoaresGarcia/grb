@@ -24,6 +24,10 @@ public class Review {
     @JoinColumn(name = "game_id", nullable = false)
     private Game game;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id", nullable = true)
+    private AppUser author;
+
     @Column(nullable = false)
     private String title;
 
@@ -68,5 +72,6 @@ public class Review {
         updatedAt = Instant.now();
     }
 }
+
 
 

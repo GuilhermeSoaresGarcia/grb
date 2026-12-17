@@ -7,6 +7,10 @@ public record ReviewResponse(
         Long gameId,
         String gameTitle,
         String gameSlug,
+        Long authorId,
+        String authorUsername,
+        String authorBio,
+        String authorAvatarUrl,
         String title,
         String summary,
         String content,
@@ -16,3 +20,4 @@ public record ReviewResponse(
         Instant createdAt,
         Instant updatedAt
 ) {}
+

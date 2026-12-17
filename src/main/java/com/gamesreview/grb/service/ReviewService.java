@@ -2,12 +2,14 @@ package com.gamesreview.grb.service;
 
 import com.gamesreview.grb.dto.ReviewRequest;
 import com.gamesreview.grb.dto.ReviewResponse;
+import com.gamesreview.grb.entity.AppUser;
 import com.gamesreview.grb.entity.Game;
 import com.gamesreview.grb.entity.PlayEnvironment;
 import com.gamesreview.grb.entity.Review;
 import com.gamesreview.grb.exception.ResourceNotFoundException;
 import com.gamesreview.grb.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,7 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final GameService gameService;
     private final PlayEnvironmentService playEnvironmentService;
+    private final AppUserService appUserService;
 
     @Transactional(readOnly = true)
     public List<ReviewResponse> getAllPublishedReviews() {
@@ -62,14 +65,16 @@ public class ReviewService {
     }
 
     @Transactional
-    public ReviewResponse createReview(ReviewRequest request) {
+    public ReviewResponse createReview(ReviewRequest request, Jwt jwt) {
         Game game = gameService.getGameEntityById(request.gameId());
         PlayEnvironment playedIn = request.playedInId() != null
                 ? playEnvironmentService.getPlayEnvironmentEntityById(request.playedInId())
                 : null;
+        AppUser author = jwt != null ? appUserService.getCurrentUserEntity(jwt) : null;
 
         Review review = Review.builder()
                 .game(game)
+                .author(author)
                 .title(request.title())
                 .summary(request.summary())
                 .content(request.content())
@@ -83,7 +88,7 @@ public class ReviewService {
     }
 
     @Transactional
-    public ReviewResponse updateReview(Long id, ReviewRequest request) {
+    public ReviewResponse updateReview(Long id, ReviewRequest request, Jwt jwt) {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
 
@@ -91,6 +96,10 @@ public class ReviewService {
         PlayEnvironment playedIn = request.playedInId() != null
                 ? playEnvironmentService.getPlayEnvironmentEntityById(request.playedInId())
                 : null;
+
+        if (review.getAuthor() == null && jwt != null) {
+            review.setAuthor(appUserService.getCurrentUserEntity(jwt));
+        }
 
         review.setGame(game);
         review.setTitle(request.title());
@@ -112,11 +121,21 @@ public class ReviewService {
     }
 
     public ReviewResponse mapToResponse(Review review) {
+        AppUser author = review.getAuthor();
+        Long authorId = author != null ? author.getId() : null;
+        String authorUsername = author != null ? author.getUsername() : null;
+        String authorBio = author != null ? author.getBio() : null;
+        String authorAvatarUrl = author != null && author.getAvatarBase64() != null ? "/api/users/" + author.getId() + "/avatar" : null;
+
         return new ReviewResponse(
                 review.getId(),
                 review.getGame().getId(),
                 review.getGame().getTitle(),
                 review.getGame().getSlug(),
+                authorId,
+                authorUsername,
+                authorBio,
+                authorAvatarUrl,
                 review.getTitle(),
                 review.getSummary(),
                 review.getContent(),
@@ -128,5 +147,6 @@ public class ReviewService {
         );
     }
 }
+
 
 
