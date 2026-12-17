@@ -34,8 +34,8 @@
   - Role & Status-Based Security enforcement (`APPROVED` required for `ROLE_ADMIN` / `ROLE_REVIEWER`, `PENDING`/`REJECTED` users restricted)
   - Linked `Review` to `AppUser author` (`authorId`, `authorUsername`, `authorBio`, `authorAvatarUrl`)
   - Updated `DevDataSeeder` and expanded `ApiIntegrationTest.java` covering registration, approval workflow, expiration, avatar management, and permissions.
-- [x] Development database seeder (`DevDataSeeder.java`) with `@Profile("dev")`, `@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)`, and duplicate check (`publisherRepository.count() == 0`) seeding sample publishers, genres, platforms, play environments, games, and reviews.
-- [x] Configured `ApiIntegrationTest.java` with `@TestPropertySource(properties = "app.seed.enabled=false")` to maintain clean integration tests.
+- [x] Local Docker PostgreSQL database (`grb_dev` on `localhost:5432`) with manual idempotent SQL seed script (`scripts/dev-seed.sql`) containing 3 `app_users`, 3 publishers, 4 genres, 4 platforms, 3 play environments (including `"Ship of Harkinian"`), 3 games with joins, and 3 reviews with Markdown content, replacing `DevDataSeeder.java`.
+- [x] Configured `application-dev.properties` for local PostgreSQL and `application-test.properties` for fast isolated H2 integration tests (`./mvnw test`).
 - [x] Added multi-stage Java 25 `Dockerfile` (`-Xmx350m -XX:+UseSerialGC`) and deployed live to Render (`https://onrender.com`)
 - [x] Configured Cron-job.org keep-alive monitor (`/actuator/health`) to prevent free-tier cold starts and DB pausing
 

@@ -5,7 +5,7 @@
 - **Framework:** Spring Boot 4.2.0 (`com.gamesreview.grb`), Maven.
 - **Libraries:** Spring Web, Spring Data JPA, Spring Security, OAuth2 Resource Server, Jakarta Validation, Lombok, Actuator, SpringDoc OpenAPI (`3.0.x`).
 - **Configuration:** Strictly `.properties` files (`application.properties`, `application-dev.properties`, `application-prod.properties`). **Never generate YAML files.**
-- **Database:** H2 (`dev` profile with `create-drop`) and Supabase PostgreSQL via Transaction Pooler (`prod` profile with `update` and `?prepareThreshold=0`). **No Flyway/Liquibase.**
+- **Database:** H2 (`dev` profile with `create-drop`) and Supabase PostgreSQL via Transaction Pooler (`prod` profile with `update` and `?prepareThreshold=0`). **No Flyway/Liquibase.** **Never create a Java CommandLineRunner/ApplicationRunner data seeder; local dev uses persistent Docker PostgreSQL (`grb_dev` on `localhost:5432`) and manual SQL seed script (`scripts/dev-seed.sql`).**
 - **Deployment:** Multi-stage Java 25 `Dockerfile` (`-Xmx350m -XX:+UseSerialGC`) hosted on Render (`https://onrender.com`).
 
 ## Authentication & Authorization
