@@ -33,6 +33,7 @@
   - User REST endpoints (`POST /api/users/register`, `GET /api/users`, `PATCH /api/users/{id}/approve`, `PATCH /api/users/{id}/reject`, `GET /api/users/me`, `PUT /api/users/me`)
   - Role & Status-Based Security enforcement (`APPROVED` required for `ROLE_ADMIN` / `ROLE_REVIEWER`, `PENDING`/`REJECTED` users restricted)
   - Linked `Review` to `AppUser author` (`authorId`, `authorUsername`, `authorBio`, `authorAvatarUrl`)
+  - Supported saving incomplete `Review` drafts (`published = false` with optional `gameId`, `title`, `summary`, `content`, and `rating`, defaulting title to `"Rascunho sem título"`), while strictly enforcing validation when `published = true` (throwing `BadRequestException`).
   - Updated `DevDataSeeder` and expanded `ApiIntegrationTest.java` covering registration, approval workflow, expiration, avatar management, and permissions.
 - [x] Local Docker PostgreSQL database (`grb_dev` on `localhost:5432`) with manual idempotent SQL seed script (`scripts/dev-seed.sql`) containing 3 `app_users`, 3 publishers, 4 genres, 4 platforms, 3 play environments (including `"Ship of Harkinian"`), 3 games with joins, and 3 reviews with Markdown content, replacing `DevDataSeeder.java`.
 - [x] Configured `application-dev.properties` for local PostgreSQL and `application-test.properties` for fast isolated H2 integration tests (`./mvnw test`).
