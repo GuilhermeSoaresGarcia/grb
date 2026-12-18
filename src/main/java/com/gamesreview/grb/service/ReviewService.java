@@ -66,7 +66,9 @@ public class ReviewService {
 
     @Transactional
     public ReviewResponse createReview(ReviewRequest request, Jwt jwt) {
-        Game game = gameService.getGameEntityById(request.gameId());
+        Game game = request.gameId() != null
+                ? gameService.getGameEntityById(request.gameId())
+                : null;
         PlayEnvironment playedIn = request.playedInId() != null
                 ? playEnvironmentService.getPlayEnvironmentEntityById(request.playedInId())
                 : null;
@@ -92,7 +94,9 @@ public class ReviewService {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
 
-        Game game = gameService.getGameEntityById(request.gameId());
+        Game game = request.gameId() != null
+                ? gameService.getGameEntityById(request.gameId())
+                : null;
         PlayEnvironment playedIn = request.playedInId() != null
                 ? playEnvironmentService.getPlayEnvironmentEntityById(request.playedInId())
                 : null;
@@ -127,11 +131,16 @@ public class ReviewService {
         String authorBio = author != null ? author.getBio() : null;
         String authorAvatarUrl = author != null && author.getAvatarBase64() != null ? "/api/users/" + author.getId() + "/avatar" : null;
 
+        Game game = review.getGame();
+        Long gameId = game != null ? game.getId() : null;
+        String gameTitle = game != null ? game.getTitle() : null;
+        String gameSlug = game != null ? game.getSlug() : null;
+
         return new ReviewResponse(
                 review.getId(),
-                review.getGame().getId(),
-                review.getGame().getTitle(),
-                review.getGame().getSlug(),
+                gameId,
+                gameTitle,
+                gameSlug,
                 authorId,
                 authorUsername,
                 authorBio,

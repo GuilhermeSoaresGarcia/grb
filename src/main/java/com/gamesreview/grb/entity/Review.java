@@ -21,7 +21,7 @@ public class Review {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "game_id", nullable = false)
+    @JoinColumn(name = "game_id", nullable = true)
     private Game game;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -39,7 +39,7 @@ public class Review {
 
     @Min(1)
     @Max(10)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Integer rating;
 
     @ManyToOne(fetch = FetchType.LAZY)

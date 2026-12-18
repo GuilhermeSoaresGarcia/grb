@@ -270,6 +270,26 @@ class ApiIntegrationTest {
     @Test
     @Order(7)
     void testReviewCrud() throws Exception {
+        // Test draft review with null gameId
+        ReviewRequest draftReq = new ReviewRequest(
+                null,
+                "Draft Review",
+                "A summary of draft.",
+                "Content of draft...",
+                null,
+                null,
+                false
+        );
+
+        mockMvc.perform(post("/api/reviews")
+                        .header("Authorization", "Bearer dev-admin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(draftReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title", is("Draft Review")))
+                .andExpect(jsonPath("$.gameId", nullValue()))
+                .andExpect(jsonPath("$.published", is(false)));
+
         ReviewRequest reviewReq = new ReviewRequest(
                 gameId,
                 "Masterpiece!",
