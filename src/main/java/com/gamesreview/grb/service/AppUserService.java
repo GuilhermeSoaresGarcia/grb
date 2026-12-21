@@ -185,18 +185,6 @@ public class AppUserService {
     }
 
     public UserResponse mapToResponse(AppUser user) {
-        String avatarUrl = user.getAvatarBase64() != null ? "/api/users/" + user.getId() + "/avatar" : null;
-        return new UserResponse(
-                user.getId(),
-                user.getEmail(),
-                user.getUsername(),
-                user.getBio(),
-                avatarUrl,
-                user.getAvatarContentType(),
-                user.getRole(),
-                user.getStatus(),
-                user.getExpiresAt(),
-                user.getCreatedAt()
-        );
+        return UserResponse.from(user);
     }
 }
