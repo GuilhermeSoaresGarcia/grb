@@ -82,6 +82,7 @@ public class ReviewService {
                 .content(request.content())
                 .rating(request.rating())
                 .playedIn(playedIn)
+                .completedDate(request.completedDate())
                 .published(request.published())
                 .build();
 
@@ -111,6 +112,7 @@ public class ReviewService {
         review.setContent(request.content());
         review.setRating(request.rating());
         review.setPlayedIn(playedIn);
+        review.setCompletedDate(request.completedDate());
         review.setPublished(request.published());
 
         Review updatedReview = reviewRepository.save(review);
@@ -125,35 +127,7 @@ public class ReviewService {
     }
 
     public ReviewResponse mapToResponse(Review review) {
-        AppUser author = review.getAuthor();
-        Long authorId = author != null ? author.getId() : null;
-        String authorUsername = author != null ? author.getUsername() : null;
-        String authorBio = author != null ? author.getBio() : null;
-        String authorAvatarUrl = author != null && author.getAvatarBase64() != null ? "/api/users/" + author.getId() + "/avatar" : null;
-
-        Game game = review.getGame();
-        Long gameId = game != null ? game.getId() : null;
-        String gameTitle = game != null ? game.getTitle() : null;
-        String gameSlug = game != null ? game.getSlug() : null;
-
-        return new ReviewResponse(
-                review.getId(),
-                gameId,
-                gameTitle,
-                gameSlug,
-                authorId,
-                authorUsername,
-                authorBio,
-                authorAvatarUrl,
-                review.getTitle(),
-                review.getSummary(),
-                review.getContent(),
-                review.getRating(),
-                review.getPlayedIn() != null ? playEnvironmentService.mapToResponse(review.getPlayedIn()) : null,
-                review.isPublished(),
-                review.getCreatedAt(),
-                review.getUpdatedAt()
-        );
+        return ReviewResponse.from(review, playEnvironmentService);
     }
 }
 

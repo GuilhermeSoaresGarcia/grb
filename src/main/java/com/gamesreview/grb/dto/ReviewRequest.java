@@ -3,6 +3,8 @@ package com.gamesreview.grb.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
+import java.time.LocalDate;
+
 public record ReviewRequest(
         Long gameId,
 
@@ -17,6 +19,8 @@ public record ReviewRequest(
         Integer rating,
 
         Long playedInId,
+
+        LocalDate completedDate,
 
         boolean published
 ) {}

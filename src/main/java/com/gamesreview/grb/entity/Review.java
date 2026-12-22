@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import lombok.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "reviews")
@@ -45,6 +46,9 @@ public class Review {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "play_environment_id")
     private PlayEnvironment playedIn;
+
+    @Column(name = "completed_date", nullable = true)
+    private LocalDate completedDate;
 
     @Builder.Default
     @Column(nullable = false)

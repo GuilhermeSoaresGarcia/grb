@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.Set;
+import java.time.LocalDate;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -270,12 +271,13 @@ class ApiIntegrationTest {
     @Test
     @Order(7)
     void testReviewCrud() throws Exception {
-        // Test draft review with null gameId
+        // Test draft review with null gameId and null completedDate
         ReviewRequest draftReq = new ReviewRequest(
                 null,
                 "Draft Review",
                 "A summary of draft.",
                 "Content of draft...",
+                null,
                 null,
                 null,
                 false
@@ -288,8 +290,10 @@ class ApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title", is("Draft Review")))
                 .andExpect(jsonPath("$.gameId", nullValue()))
+                .andExpect(jsonPath("$.completedDate", nullValue()))
                 .andExpect(jsonPath("$.published", is(false)));
 
+        LocalDate completedDate = LocalDate.of(2026, 6, 15);
         ReviewRequest reviewReq = new ReviewRequest(
                 gameId,
                 "Masterpiece!",
@@ -297,6 +301,7 @@ class ApiIntegrationTest {
                 "Full content of the review goes here...",
                 10,
                 playEnvironmentId,
+                completedDate,
                 true
         );
 
@@ -308,6 +313,7 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.title", is("Masterpiece!")))
                 .andExpect(jsonPath("$.rating", is(10)))
                 .andExpect(jsonPath("$.playedIn.id", is(playEnvironmentId.intValue())))
+                .andExpect(jsonPath("$.completedDate", is("2026-06-15")))
                 .andExpect(jsonPath("$.published", is(true)))
                 .andReturn();
 
@@ -321,7 +327,8 @@ class ApiIntegrationTest {
 
         mockMvc.perform(get("/api/reviews/{id}", reviewId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title", is("Masterpiece!")));
+                .andExpect(jsonPath("$.title", is("Masterpiece!")))
+                .andExpect(jsonPath("$.completedDate", is("2026-06-15")));
 
         mockMvc.perform(get("/api/reviews/game/{gameId}", gameId))
                 .andExpect(status().isOk())
@@ -332,6 +339,7 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", not(empty())));
 
+        LocalDate updatedCompletedDate = LocalDate.of(2026, 6, 20);
         ReviewRequest updateReq = new ReviewRequest(
                 gameId,
                 "Absolute Masterpiece!",
@@ -339,6 +347,7 @@ class ApiIntegrationTest {
                 "Updated full content...",
                 10,
                 playEnvironmentId,
+                updatedCompletedDate,
                 true
         );
         mockMvc.perform(put("/api/reviews/{id}", reviewId)
@@ -346,7 +355,8 @@ class ApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title", is("Absolute Masterpiece!")));
+                .andExpect(jsonPath("$.title", is("Absolute Masterpiece!")))
+                .andExpect(jsonPath("$.completedDate", is("2026-06-20")));
     }
 
     @Test
