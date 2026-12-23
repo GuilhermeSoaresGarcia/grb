@@ -36,8 +36,8 @@ public class ReviewController {
     }
 
     @GetMapping("/admin/all")
-    public ResponseEntity<List<ReviewResponse>> getAllReviewsForAdmin() {
-        return ResponseEntity.ok(reviewService.getAllReviewsForAdmin());
+    public ResponseEntity<List<ReviewResponse>> getAllReviewsForAdmin(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(reviewService.getAllReviewsForAdmin(jwt));
     }
 
     @PostMapping
@@ -58,8 +58,10 @@ public class ReviewController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
-        reviewService.deleteReview(id);
+    public ResponseEntity<Void> deleteReview(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+        reviewService.deleteReview(id, jwt);
         return ResponseEntity.noContent().build();
     }
 }
