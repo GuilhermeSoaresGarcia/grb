@@ -21,8 +21,11 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
+import java.util.Base64;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.context.annotation.Profile;
 import java.time.Instant;
@@ -187,8 +190,33 @@ public class SecurityConfig {
                                 "roles", List.of("REVIEWER")
                         )
                 );
+            } else if (tokenValue.startsWith("dev-user.")) {
+                String encodedEmail = tokenValue.substring("dev-user.".length()).trim();
+                if (encodedEmail.isEmpty()) {
+                    throw new BadJwtException("Invalid dev-user token: encoded email cannot be empty");
+                }
+                String email;
+                try {
+                    email = new String(Base64.getUrlDecoder().decode(encodedEmail), StandardCharsets.UTF_8);
+                } catch (IllegalArgumentException e) {
+                    throw new BadJwtException("Invalid dev-user token: base64 decoding failed", e);
+                }
+                if (email.isEmpty()) {
+                    throw new BadJwtException("Invalid dev-user token: email cannot be empty");
+                }
+                return new Jwt(
+                        tokenValue,
+                        now,
+                        now.plusSeconds(3600),
+                        Map.of("alg", "none"),
+                        Map.of(
+                                "sub", email,
+                                "email", email,
+                                "roles", List.of("REVIEWER")
+                        )
+                );
             }
-            throw new IllegalArgumentException("Invalid dev token. Use 'dev-admin', 'dev-reviewer', or 'dev-pending'");
+            throw new BadJwtException("Invalid dev token. Use 'dev-admin' or 'dev-user.<base64-email>'");
         };
     }
 }
