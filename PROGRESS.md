@@ -35,6 +35,13 @@
   - Added optional `completedDate` (`LocalDate`, nullable) field to `Review` entity, DTOs (`ReviewRequest` & `ReviewResponse`), service layer mapping, and updated `ApiIntegrationTest.java`.
   - Supported saving incomplete `Review` drafts (`published = false` with optional `gameId`, `title`, `summary`, `content`, and `rating`, defaulting title to `"Rascunho sem título"`), while strictly enforcing validation when `published = true` (throwing `BadRequestException`).
   - Updated `DevDataSeeder` and expanded `ApiIntegrationTest.java` covering registration, approval workflow, expiration, avatar management, and permissions.
+- [x] Updated role-based permissions (`ADMIN` vs `REVIEWER`), review ownership enforcement, and safe deletion alerts:
+  - Allowed both `ROLE_ADMIN` and `ROLE_REVIEWER` (`APPROVED`) to `POST` games, publishers, genres, platforms, play-environments, reviews, and images.
+  - Restricted `PUT` and `DELETE` on games and metadata strictly to `ROLE_ADMIN` (`403 Forbidden` for reviewers).
+  - Allowed both roles on `GET /api/reviews/admin/all`, `PUT /api/reviews/**`, and `DELETE /api/reviews/**` with review ownership enforcement in `ReviewService`.
+  - Added `AccessDeniedException` mapped to `403 Forbidden` with Portuguese message (`"Você só pode editar ou excluir suas próprias análises."`).
+  - Added clean handling of `DataIntegrityViolationException` in `GlobalExceptionHandler` returning `409 Conflict` with Portuguese message (`"Não é posible excluir este item porque ele está vinculado a jogos ou análises existentes."`).
+  - Expanded `ApiIntegrationTest.java` to verify reviewer capabilities, 403 restrictions, admin review visibility, ownership protection, and 409 conflict responses on linked metadata deletion. Passed all tests (`./mvnw test`).
 - [x] Local Docker PostgreSQL database (`grb_dev` on `localhost:5432`) with manual idempotent SQL seed script (`scripts/dev-seed.sql`) containing 3 `app_users`, 3 publishers, 4 genres, 4 platforms, 3 play environments (including `"Ship of Harkinian"`), 3 games with joins, and 3 reviews with Markdown content, replacing `DevDataSeeder.java`.
 - [x] Configured `application-dev.properties` for local PostgreSQL and `application-test.properties` for fast isolated H2 integration tests (`./mvnw test`).
 - [x] Added multi-stage Java 25 `Dockerfile` (`-Xmx350m -XX:+UseSerialGC`) and deployed live to Render (`https://onrender.com`)

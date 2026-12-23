@@ -475,7 +475,117 @@ class ApiIntegrationTest {
 
 
     @Test
-    @Order(9)
+    @Order(86)
+    void testReviewerPermissionsAndAdminVisibility() throws Exception {
+        // 1. Reviewer can POST games and publishers
+        PublisherRequest reviewerPubReq = new PublisherRequest("Sega");
+        MvcResult pubResult = mockMvc.perform(post("/api/publishers")
+                        .header("Authorization", "Bearer dev-reviewer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(reviewerPubReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name", is("Sega")))
+                .andReturn();
+        PublisherResponse revPub = objectMapper.readValue(pubResult.getResponse().getContentAsString(), PublisherResponse.class);
+
+        // 2. Reviewer gets 403 on PUT/DELETE games and metadata
+        mockMvc.perform(put("/api/publishers/{id}", revPub.id())
+                        .header("Authorization", "Bearer dev-reviewer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new PublisherRequest("Sega Updated"))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/publishers/{id}", revPub.id())
+                        .header("Authorization", "Bearer dev-reviewer"))
+                .andExpect(status().isForbidden());
+
+        // 3. Reviewer creates a review
+        ReviewRequest revReviewReq = new ReviewRequest(
+                null,
+                "Reviewer Review",
+                "Summary",
+                "Content",
+                8,
+                null,
+                null,
+                true
+        );
+        MvcResult revReviewResult = mockMvc.perform(post("/api/reviews")
+                        .header("Authorization", "Bearer dev-reviewer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(revReviewReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        ReviewResponse createdRevReview = objectMapper.readValue(revReviewResult.getResponse().getContentAsString(), ReviewResponse.class);
+
+        // 4. Admin creates another review
+        ReviewRequest adminReviewReq = new ReviewRequest(
+                null,
+                "Admin Review",
+                "Summary",
+                "Content",
+                9,
+                null,
+                null,
+                true
+        );
+        MvcResult adminReviewResult = mockMvc.perform(post("/api/reviews")
+                        .header("Authorization", "Bearer dev-admin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(adminReviewReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        ReviewResponse createdAdminReview = objectMapper.readValue(adminReviewResult.getResponse().getContentAsString(), ReviewResponse.class);
+
+        // 5. Reviewer sees only own reviews in /api/reviews/admin/all
+        mockMvc.perform(get("/api/reviews/admin/all")
+                        .header("Authorization", "Bearer dev-reviewer"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].title", is("Reviewer Review")));
+
+        // 6. Admin sees everyone's reviews in /api/reviews/admin/all
+        mockMvc.perform(get("/api/reviews/admin/all")
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(2))));
+
+        // 7. Reviewer gets 403 when trying to edit/delete admin's review
+        mockMvc.perform(put("/api/reviews/{id}", createdAdminReview.id())
+                        .header("Authorization", "Bearer dev-reviewer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(revReviewReq)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message", containsString("Você só pode editar ou excluir suas próprias análises")));
+
+        mockMvc.perform(delete("/api/reviews/{id}", createdAdminReview.id())
+                        .header("Authorization", "Bearer dev-reviewer"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message", containsString("Você só pode editar ou excluir suas próprias análises")));
+
+        // 8. Attempting to delete metadata linked to existing game returns 409 Conflict with Portuguese message
+        mockMvc.perform(delete("/api/publishers/{id}", publisherId)
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message", is("Não é possível excluir este item porque ele está vinculado a jogos ou análises existentes.")));
+
+        // Clean up reviews created in this test
+        mockMvc.perform(delete("/api/reviews/{id}", createdRevReview.id())
+                        .header("Authorization", "Bearer dev-reviewer"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/reviews/{id}", createdAdminReview.id())
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isNoContent());
+
+        // Delete unlinked Sega publisher as admin
+        mockMvc.perform(delete("/api/publishers/{id}", revPub.id())
+                        .header("Authorization", "Bearer dev-admin"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @Order(90)
     void testCleanupDeletions() throws Exception {
         mockMvc.perform(delete("/api/reviews/{id}", reviewId)
                         .header("Authorization", "Bearer dev-admin"))

@@ -6,6 +6,8 @@ import com.gamesreview.grb.entity.AppUser;
 import com.gamesreview.grb.entity.Game;
 import com.gamesreview.grb.entity.PlayEnvironment;
 import com.gamesreview.grb.entity.Review;
+import com.gamesreview.grb.entity.UserRole;
+import com.gamesreview.grb.exception.AccessDeniedException;
 import com.gamesreview.grb.exception.ResourceNotFoundException;
 import com.gamesreview.grb.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,8 +35,17 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
-    public List<ReviewResponse> getAllReviewsForAdmin() {
-        return reviewRepository.findAll().stream()
+    public List<ReviewResponse> getAllReviewsForAdmin(Jwt jwt) {
+        AppUser currentUser = appUserService.getCurrentUserEntity(jwt);
+        List<Review> reviews;
+        if (currentUser.getRole() == UserRole.ADMIN) {
+            reviews = reviewRepository.findAll();
+        } else {
+            reviews = reviewRepository.findAll().stream()
+                    .filter(r -> r.getAuthor() != null && r.getAuthor().getId().equals(currentUser.getId()))
+                    .collect(Collectors.toList());
+        }
+        return reviews.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -95,6 +106,11 @@ public class ReviewService {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
 
+        AppUser currentUser = jwt != null ? appUserService.getCurrentUserEntity(jwt) : null;
+        if (currentUser == null || (currentUser.getRole() != UserRole.ADMIN && (review.getAuthor() == null || !review.getAuthor().getId().equals(currentUser.getId())))) {
+            throw new AccessDeniedException("Você só pode editar ou excluir suas próprias análises.");
+        }
+
         Game game = request.gameId() != null
                 ? gameService.getGameEntityById(request.gameId())
                 : null;
@@ -103,7 +119,7 @@ public class ReviewService {
                 : null;
 
         if (review.getAuthor() == null && jwt != null) {
-            review.setAuthor(appUserService.getCurrentUserEntity(jwt));
+            review.setAuthor(currentUser);
         }
 
         review.setGame(game);
@@ -120,9 +136,15 @@ public class ReviewService {
     }
 
     @Transactional
-    public void deleteReview(Long id) {
+    public void deleteReview(Long id, Jwt jwt) {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
+
+        AppUser currentUser = jwt != null ? appUserService.getCurrentUserEntity(jwt) : null;
+        if (currentUser == null || (currentUser.getRole() != UserRole.ADMIN && (review.getAuthor() == null || !review.getAuthor().getId().equals(currentUser.getId())))) {
+            throw new AccessDeniedException("Você só pode editar ou excluir suas próprias análises.");
+        }
+
         reviewRepository.delete(review);
     }
 
