@@ -41,6 +41,9 @@ public class SecurityConfig {
     @Value("${app.admin.email:admin@gamesreview.com}")
     private String adminEmail;
 
+    @Value("${cors.allowed-origins:http://localhost:5173}")
+    private String allowedOriginsProp;
+
     public SecurityConfig(Environment environment, AppUserRepository appUserRepository) {
         this.environment = environment;
         this.appUserRepository = appUserRepository;
@@ -68,6 +71,7 @@ public class SecurityConfig {
                 }
             })
             .authorizeHttpRequests(auth -> {
+                auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                 if (isDev) {
                     auth.requestMatchers("/h2-console/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }
@@ -98,7 +102,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        List<String> origins = java.util.Arrays.stream(allowedOriginsProp.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
