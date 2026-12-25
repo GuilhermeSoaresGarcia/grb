@@ -48,6 +48,6 @@
 - [x] Configured Cron-job.org keep-alive monitor (`/actuator/health`) to prevent free-tier cold starts and DB pausing
 
 ## Next Steps
-- [ ] Scaffold separate React + TypeScript + Vite frontend repository (`grb-frontend`)
-- [ ] Integrate `@supabase/supabase-js` Auth and connect frontend to `https://onrender.com`
-- [ ] Deploy React frontend to Vercel and update `CORS_ALLOWED_ORIGINS` on Render
+- [x] Scaffold separate React + TypeScript + Vite frontend repository (`grb-frontend`)
+- [x] Integrate `@supabase/supabase-js` Auth and connect frontend to `https://onrender.com`
+- [x] Deploy React frontend to Vercel and update `CORS_ALLOWED_ORIGINS` on Render
